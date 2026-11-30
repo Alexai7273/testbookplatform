@@ -10,6 +10,18 @@
     .list-card-left { flex: 1; min-width: 0; padding-right: 8px; }
     .list-card > div:last-child { flex-shrink: 0; display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: 50%; }
     .btn-up-down, .btn-edit, .btn-delete { padding: 6px 8px !important; font-size: 13px !important; margin: 0 !important; }
+    
+    /* Bulk Upload Section Styles */
+    .bulk-upload-card { background: var(--bg-white); padding: 20px; border-radius: 16px; margin-bottom: 24px; border: 2px dashed var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .bulk-upload-card h3 { margin-bottom: 8px; color: var(--primary); font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .bulk-upload-card p { font-size: 12px; color: var(--text-light); margin-bottom: 16px; line-height: 1.4; }
+    .bulk-file-group { margin-bottom: 12px; }
+    .bulk-file-group label { font-size: 13px; font-weight: 600; color: var(--text-dark); display: block; margin-bottom: 6px; }
+    .bulk-file-group input[type="file"] { width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 10px; background: var(--bg-light); font-family: inherit; font-size: 13px; }
+    .btn-bulk-submit { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; border: none; padding: 14px 20px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; width: 100%; margin-top: 10px; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3); transition: all 0.3s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .btn-bulk-submit:active { transform: scale(0.98); }
+    .btn-bulk-submit:disabled { opacity: 0.6; cursor: not-allowed; background: #9ca3af; box-shadow: none; }
+    .bulk-status-msg { margin-top: 12px; font-size: 13px; font-weight: 700; text-align: center; padding: 10px; border-radius: 8px; display: none; }
 </style>
 </head><body>
 <div class="navbar">
@@ -17,7 +29,31 @@
     <a href="/Alexadmin/manager/folder/{{ folder_id }}" class="logout-btn" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">Back</a>
 </div>
 <div class="container">
+    
+    <!-- BULK UPLOAD SECTION -->
+    <div class="bulk-upload-card">
+        <h3>📦 Bulk Upload (Ek Sath 20+ Tests)</h3>
+        <p>HTML aur PDF ka file name <b>same</b> hona chahiye (Jaise: <code>Daroga_Set_9.html</code> aur <code>Daroga_Set_9.pdf</code>). File ke naam se hi Test Name apne aap ban jayega.</p>
+        
+        <div class="bulk-file-group">
+            <label>1. Select HTML Files (Multiple)</label>
+            <input type="file" id="bulk_html_files" accept=".html,.htm" multiple>
+        </div>
+        
+        <div class="bulk-file-group">
+            <label>2. Select PDF Files (Multiple)</label>
+            <input type="file" id="bulk_pdf_files" accept=".pdf" multiple>
+        </div>
+
+        <button type="button" id="btnBulkUpload" class="btn-bulk-submit" onclick="startBulkUpload()">
+            <span>🚀</span> Upload All Tests
+        </button>
+        <div id="bulkStatus" class="bulk-status-msg"></div>
+    </div>
+
     <h2 class="section-title">Tests in File <span style="font-size:12px; color:var(--text-muted); font-weight:400;">(Use ↑↓ to reorder)</span></h2>
+    
+    <!-- EXISTING TESTS LIST -->
     {% for t in tests %}
     <div class="list-card">
         <div class="list-card-left">
@@ -36,4 +72,63 @@
         </div>
     </div>
     {% else %}<div class="card" style="text-align:center;"><p style="color:var(--text-secondary);">No tests uploaded in this file.</p></div>{% endfor %}
-</div></body></html>
+</div>
+
+<!-- JAVASCRIPT FOR BULK UPLOAD -->
+<script>
+    async function startBulkUpload() {
+        const htmlFiles = document.getElementById('bulk_html_files').files;
+        const pdfFiles = document.getElementById('bulk_pdf_files').files;
+        const statusDiv = document.getElementById('bulkStatus');
+        const btn = document.getElementById('btnBulkUpload');
+
+        if (htmlFiles.length === 0) {
+            alert('Kam se kam 1 HTML file select karein!');
+            return;
+        }
+
+        const formData = new FormData();
+        for (let i = 0; i < htmlFiles.length; i++) {
+            formData.append('html_files', htmlFiles[i]);
+        }
+        for (let i = 0; i < pdfFiles.length; i++) {
+            formData.append('pdf_files', pdfFiles[i]);
+        }
+
+        btn.disabled = true;
+        statusDiv.style.display = 'block';
+        statusDiv.style.background = '#fef3c7';
+        statusDiv.style.color = '#d97706';
+        statusDiv.innerHTML = '⏳ Uploading... Please wait. (Telegram par upload ho raha hai, isme 1-2 minute lag sakte hain)';
+
+        try {
+            // Using the route we added in admin.py
+            const response = await fetch('/Alexadmin/bulk-upload-tests/{{ file_id }}', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                statusDiv.style.background = '#dcfce7';
+                statusDiv.style.color = '#16a34a';
+                let errText = result.errors && result.errors.length > 0 ? `<br><br><span style="color:#dc2626; font-size:12px;">Errors: ${result.errors.join(', ')}</span>` : '';
+                statusDiv.innerHTML = `✅ ${result.count} Tests successfully upload ho gaye! ${errText}`;
+                setTimeout(() => window.location.reload(), 3000); // 3 sec baad page reload hoga
+            } else {
+                statusDiv.style.background = '#fee2e2';
+                statusDiv.style.color = '#dc2626';
+                statusDiv.innerHTML = `❌ Error: ${result.error || 'Upload failed'}`;
+                btn.disabled = false;
+            }
+        } catch (err) {
+            statusDiv.style.background = '#fee2e2';
+            statusDiv.style.color = '#dc2626';
+            statusDiv.innerHTML = `❌ Network Error: ${err.message}`;
+            btn.disabled = false;
+        }
+    }
+</script>
+
+</body></html>
