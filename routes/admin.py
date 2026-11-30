@@ -1,5 +1,6 @@
 """Existing endpoint handlers; original paths and logic preserved."""
 from core import *
+from typing import List
 
 # --- TEST CONTROL LOGIN & LOGOUT ---
 
@@ -126,6 +127,81 @@ async def admin_upload(request: Request, folder_id: str = Form(...), file_name: 
         return JSONResponse(status_code=200, content={"status": "success"})
     except Exception as e:
         return JSONResponse(status_code=500, content={"error": str(e)})
+
+# --- BULK UPLOAD (NEW FEATURE) ---
+@app.post("/Alexadmin/bulk-upload-tests/{file_id}")
+@app.post("/control/bulk-upload-tests/{file_id}")
+async def bulk_upload_tests(request: Request, file_id: str, html_files: List[UploadFile] = File(None), pdf_files: List[UploadFile] = File(None)):
+    if not is_control_authorized(request): return JSONResponse(status_code=401, content={"error": "Unauthorized"})
+    
+    ok, errs = await ensure_telegram_ready()
+    if not ok: return JSONResponse(status_code=500, content={"error": f"Telegram setup broken: {', '.join(errs)}"})
+
+    pdf_map = {}
+    if pdf_files:
+        for pdf in pdf_files:
+            if pdf.filename and pdf.filename.lower().endswith('.pdf'):
+                base = pdf.filename.rsplit('.', 1)[0].strip().lower()
+                pdf_map[base] = pdf
+
+    uploaded_count = 0
+    errors = []
+
+    if html_files:
+        for html in html_files:
+            if not html.filename: continue
+            if not (html.filename.lower().endswith('.html') or html.filename.lower().endswith('.htm')):
+                errors.append(f"{html.filename} is not an HTML file.")
+                continue
+
+            base_name = html.filename.rsplit('.', 1)[0].strip()
+            test_name = base_name.replace('_', ' ')
+            html_base_lower = base_name.lower()
+
+            html_content = await html.read()
+            if not html_content:
+                errors.append(f"{html.filename} is empty.")
+                continue
+
+            if len(html_content) > 4 * 1024 * 1024:
+                errors.append(f"{html.filename} is too large (max 4MB).")
+                continue
+
+            tg_html = await upload_to_telegram(html_content, html.filename, caption=f"📝 {test_name}")
+            if not tg_html:
+                errors.append(f"Telegram upload failed for HTML: {html.filename}")
+                continue
+
+            tg_pdf = None
+            pdf_file_name = None
+            if html_base_lower in pdf_map:
+                pdf_obj = pdf_map[html_base_lower]
+                pdf_content = await pdf_obj.read()
+                if pdf_content and len(pdf_content) <= 4 * 1024 * 1024:
+                    pdf_file_name = pdf_obj.filename
+                    tg_pdf = await upload_to_telegram(pdf_content, pdf_obj.filename, caption=f"📄 PDF: {test_name}")
+                elif len(pdf_content) > 4 * 1024 * 1024:
+                    errors.append(f"PDF {pdf_obj.filename} is too large (max 4MB).")
+                del pdf_map[html_base_lower]
+
+            test_order = await next_order(tests_col, {"file_id": file_id})
+            test_doc = {
+                "file_id": file_id, "test_name": test_name,
+                "telegram_file_id": tg_html["file_id"], "telegram_message_id": tg_html["message_id"],
+                "telegram_file_unique_id": tg_html["file_unique_id"], "file_size": tg_html["file_size"],
+                "is_free": False, "order": test_order, "uploaded_at": datetime.utcnow()
+            }
+            if tg_pdf:
+                test_doc.update({
+                    "pdf_telegram_file_id": tg_pdf["file_id"],
+                    "pdf_telegram_message_id": tg_pdf["message_id"],
+                    "pdf_file_size": tg_pdf["file_size"],
+                    "pdf_file_name": pdf_file_name
+                })
+            await tests_col.insert_one(test_doc)
+            uploaded_count += 1
+
+    return JSONResponse(status_code=200, content={"status": "success", "count": uploaded_count, "errors": errors})
 
 # --- PREMIUM & USERS ---
 
