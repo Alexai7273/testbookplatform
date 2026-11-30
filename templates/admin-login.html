@@ -3,15 +3,32 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<link rel="stylesheet" href="/static/style.css"></head><body>
+<link rel="stylesheet" href="/static/style.css">
+<script>
+function togglePwd(inputId, icon) {
+    var input = document.getElementById(inputId);
+    if (!input) return;
+    if (input.type === "password") {
+        input.type = "text";
+        icon.textContent = "🙈";
+    } else {
+        input.type = "password";
+        icon.textContent = "👁️";
+    }
+}
+</script>
+</head><body>
 <div class="card-wrap">
     <div class="card">
         <h2>🔐 Admin Panel</h2>
         {% if error %}<div class="error">{{ error }}</div>{% endif %}
         <form method="POST">
             <div class="form-group">
+                <input type="email" name="email" required placeholder="Enter Admin Email" autocomplete="username">
+            </div>
+            <div class="form-group">
                 <div class="pwd-wrapper">
-                    <input type="password" id="admin_pwd" name="password" required placeholder="Enter Admin Password">
+                    <input type="password" id="admin_pwd" name="password" required placeholder="Enter Admin Password" autocomplete="current-password">
                     <span class="eye-icon" onclick="togglePwd('admin_pwd', this)">👁️</span>
                 </div>
             </div>
