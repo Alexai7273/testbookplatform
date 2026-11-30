@@ -82,6 +82,8 @@ MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://localhost:27017")
 
 SECRET_KEY = os.getenv("SECRET_KEY", "super_secret_key_here")
 
+ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@example.com")
+
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
 
 TELEGRAM_BOT_TOKEN = os.getenv("BOT_TOKEN", "")
