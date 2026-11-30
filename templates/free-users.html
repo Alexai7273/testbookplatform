@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><title>Free Users List</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<div class="navbar">
+    <h2>🆓 Free Users</h2>
+    <a href="/Alexadmin/dashboard" class="logout-btn" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">Back</a>
+</div>
+<div class="container">
+    <h2 class="section-title">Users Without Premium</h2>
+    {% for user in users %}
+    <div class="list-card">
+        <div class="list-card-left" style="align-items: flex-start;">
+            <div class="list-icon" style="background: rgba(148, 163, 184, 0.1); color: var(--subtext-color); border-color: var(--border-soft);">👤</div>
+            <div class="list-info">
+                <h3 style="font-size: 17px; margin-bottom: 3px;">{{ user.name }}</h3>
+                <p style="font-size: 13px; font-weight: 600; color: var(--text-color);">📞 {{ user.phone }}</p>
+                <p style="font-size: 12px; margin-top: 6px; color: var(--subtext-color);">Joined: {{ user.joined_date }}</p>
+                <p style="font-size: 12px; font-weight: 800; margin-top: 5px; color:#fca5a5;">❌ NO ACTIVE PLAN</p>
+            </div>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+            <form action="/Alexadmin/delete-user/{{ user.phone }}" method="POST" onsubmit="return confirm('Delete {{ user.name }} ({{ user.phone }})?');" style="margin: 0;">
+                <button type="submit" class="btn-delete">🗑️ Delete</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="text-align:center; padding: 30px;"><p style="color:var(--subtext-color);">Sabhi users ke paas premium active hai!</p></div>
+    {% endfor %}
+</div>
+</body></html>

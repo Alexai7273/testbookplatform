@@ -1,0 +1,196 @@
+<!DOCTYPE html><html><head><title>Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<script>
+    // Theme Loader
+    let savedTheme = localStorage.getItem('theme') || 'system';
+    let actualTheme = savedTheme === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : savedTheme;
+    document.documentElement.setAttribute('data-theme', actualTheme);
+</script>
+
+<link rel="stylesheet" href="/static/style.css">
+
+<style>
+    /* Light Mode Colors Override */
+    [data-theme="light"] {
+        --bg-deep: #f4f6fb; --bg-gradient-start: #eef2ff; --bg-gradient-end: #f8fafc;
+        --surface: rgba(255, 255, 255, 0.85); --surface-solid: #ffffff; --surface-hover: rgba(241, 245, 249, 0.9);
+        --border-soft: rgba(148, 163, 184, 0.3); --text-primary: #0f172a; --text-secondary: #64748b; --text-muted: #94a3b8;
+        --item-bg: #f1f5f9;
+    }
+    
+    /* Light Mode Inputs & Navbar Fix */
+    [data-theme="light"] .navbar { background: #ffffff; border-bottom: 1px solid #e2e8f0; }
+    [data-theme="light"] .navbar h2 { color: #0f172a; }
+    [data-theme="light"] input, [data-theme="light"] select, [data-theme="light"] textarea {
+        background: #ffffff !important; color: #0f172a !important; border: 1.5px solid #cbd5e1 !important;
+    }
+    [data-theme="light"] input::placeholder { color: #94a3b8 !important; }
+    [data-theme="light"] select option { background: #ffffff; color: #0f172a; }
+    [data-theme="light"] .file-chip { background: #f3e8ff; color: #7c3aed; border-color: #d8b4fe; }
+    [data-theme="light"] .progress-container { background: #e2e8f0; }
+    
+    /* Stats Box Styling */
+    .stats-container { display: flex; gap: 12px; margin-bottom: 20px; }
+    .stat-box { flex: 1; background: var(--surface); border: 1px solid var(--border-soft); padding: 18px 15px; border-radius: 16px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .stat-box h4 { color: var(--text-secondary); font-size: 12px; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 1px; }
+    .stat-box p { font-size: 24px; font-weight: 800; color: var(--text-primary); margin: 0; }
+    .stat-premium p { color: #a78bfa; }
+    .stat-free p { color: #34d399; }
+    .theme-btn { background: var(--surface-solid); color: var(--text-primary); border: 1px solid var(--border-soft); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 16px; margin-right: 8px; }
+</style>
+</head><body>
+<div class="navbar">
+    <h2>⚙️ Admin Dashboard</h2>
+    <div style="display: flex; align-items: center;">
+        <button onclick="toggleTheme()" id="theme-toggle" class="theme-btn">🌙</button>
+        <a href="/Alexadmin/logout" class="logout-btn" style="margin: 0;">Logout</a>
+    </div>
+</div>
+<div class="container">
+
+    <!-- User Stats -->
+    <div class="stats-container">
+        <div class="stat-box stat-premium">
+            <h4>👑 Premium Users</h4>
+            <p>{{ premium_count }}</p>
+        </div>
+        <div class="stat-box stat-free">
+            <h4>🆓 Free Users</h4>
+            <p>{{ free_count }}</p>
+        </div>
+    </div>
+
+    <a href="/Alexadmin/premium" class="btn-premium-manager">👑 Premium Manager</a>
+    <a href="/Alexadmin/free-users" class="btn-manager" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); box-shadow: 0 10px 30px rgba(100, 116, 139, 0.35);">🆓 Free Users</a>
+    <a href="/Alexadmin/manager" class="btn-manager">🗂️ Open Test Manager</a>
+    <a href="/Alexadmin/helpchat" class="btn-manager" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 10px 30px rgba(16, 185, 129, 0.35);">💬 Help Chats</a>
+    <a href="/Alexadmin/active-users" class="btn-manager" style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); box-shadow: 0 10px 30px rgba(14, 165, 233, 0.35);">🟢 Active Users (Online)</a>
+    <a href="/Alexadmin/user-activity" class="btn-manager" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); box-shadow: 0 10px 30px rgba(139, 92, 246, 0.35);">📊 Users Activity (Today)</a>
+    <a href="/Alexadmin/update-plans" class="btn-manager" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">⚙️ Update Plans (Gold/Diamond)</a>
+    <a href="/Alexadmin/testcontrol-settings" class="btn-manager" style="background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); box-shadow: 0 10px 30px rgba(236, 72, 153, 0.35);">🔐 Test Control Password</a>
+    <button onclick="checkTelegramHealth()" style="width:100%; padding:16px; border-radius:14px; border:none; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color:white; font-weight:800; font-size:15px; margin-bottom:20px; cursor:pointer; box-shadow: 0 10px 30px rgba(245, 158, 11, 0.35);">
+        🔍 Check Telegram Setup
+    </button>
+    
+    <div class="admin-grid">
+        <div class="admin-card">
+            <h3>📁 Create Folder</h3>
+            <form action="/Alexadmin/create-folder" method="POST">
+                <div class="form-group"><input type="text" name="folder_name" required placeholder="e.g. SSC CGL, Bihar Daroga"></div>
+                <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); box-shadow: 0 10px 30px rgba(59, 130, 246, 0.35);">Create Folder</button>
+            </form>
+        </div>
+        <div class="admin-card">
+            <h3>📤 Upload Test HTML</h3>
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>1. Select Folder</label>
+                    <select name="folder_id" id="folder_select" required onchange="updateFileChips()">
+                        {% if not folders %}<option value="">(Create Folder First)</option>{% endif %}
+                        {% for f in folders %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>2. File Name</label>
+                    <input type="text" name="file_name" id="file_name_input" required placeholder="e.g. Practice Set 1">
+                    <div id="existing_files_container" class="file-chips-container"></div>
+                </div>
+                <div class="form-group">
+                    <label>3. Test Name</label>
+                    <input type="text" name="test_name" id="test_name" required placeholder="e.g. Bihar Daroga Mock Test 1">
+                </div>
+                <div class="form-group">
+                    <label>4. HTML File (max 4 MB)</label>
+                    <input type="file" name="file" id="file" accept=".html" required style="padding: 10px;">
+                </div>
+                <button type="submit" id="uploadBtn" class="btn-submit" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 10px 30px rgba(16, 185, 129, 0.35);" {% if not folders %}disabled{% endif %}>Upload Test (to Telegram)</button>
+                <div class="progress-container" id="progressContainer"><div class="progress-bar" id="progressBar">0%</div></div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+function toggleTheme() {
+    let currentTheme = document.documentElement.getAttribute('data-theme');
+    let newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    updateThemeIcon(newTheme);
+}
+function updateThemeIcon(theme) {
+    document.getElementById('theme-toggle').innerText = theme === 'dark' ? '☀️' : '🌙';
+}
+document.addEventListener('DOMContentLoaded', () => {
+    let currentTheme = document.documentElement.getAttribute('data-theme');
+    updateThemeIcon(currentTheme);
+});
+
+const existingFiles = {{ all_files_json | safe }};
+function updateFileChips() {
+    const folderId = document.getElementById('folder_select').value;
+    const container = document.getElementById('existing_files_container');
+    container.innerHTML = '';
+    if(!folderId) return;
+    const filteredFiles = existingFiles.filter(f => f.folder_id === folderId);
+    if(filteredFiles.length === 0) {
+        container.innerHTML = '<span style="font-size:12px; color:var(--text-secondary);">No existing files. Type a new name above.</span>';
+        return;
+    }
+    filteredFiles.forEach(f => {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'file-chip'; btn.innerText = f.file_name;
+        btn.onclick = () => { document.getElementById('file_name_input').value = f.file_name; };
+        container.appendChild(btn);
+    });
+}
+document.addEventListener('DOMContentLoaded', updateFileChips);
+document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const xhr = new XMLHttpRequest();
+    const progressBar = document.getElementById('progressBar');
+    const progressContainer = document.getElementById('progressContainer');
+    const uploadBtn = document.getElementById('uploadBtn');
+    progressContainer.style.display = 'block';
+    uploadBtn.disabled = true;
+    uploadBtn.innerText = 'Uploading to Telegram...';
+    xhr.upload.addEventListener('progress', function(e) {
+        if (e.lengthComputable) {
+            const percentComplete = Math.round((e.loaded / e.total) * 100);
+            progressBar.style.width = percentComplete + '%';
+            progressBar.innerText = 'Uploading: ' + percentComplete + '%';
+        }
+    });
+    xhr.addEventListener('load', function() {
+        if (xhr.status === 200) {
+            progressBar.style.background = 'linear-gradient(90deg, #10b981 0%, #06b6d4 100%)';
+            progressBar.innerText = 'Done!';
+            setTimeout(() => window.location.reload(), 500);
+        } else {
+            let msg = 'Upload failed';
+            try { msg = JSON.parse(xhr.responseText).error || msg; } catch(e) {}
+            alert(msg);
+            uploadBtn.disabled = false;
+            uploadBtn.innerText = 'Upload Test (to Telegram)';
+        }
+    });
+    xhr.open('POST', '/Alexadmin/upload');
+    xhr.send(formData);
+});
+async function checkTelegramHealth() {
+    const r = await fetch('/Alexadmin/telegram-health');
+    const data = await r.json();
+    let msg = '📊 TELEGRAM SETUP STATUS\n\n';
+    msg += `Bot: @${data.bot_username || '❌'}\n`;
+    msg += `Channel: ${data.channel_title || '❌'}\n`;
+    msg += `Owner Admin: ${data.owner_is_channel_admin ? '✅' : '❌'} (${data.owner_status})\n\n`;
+    if (data.bot_ok) msg += '✅ Sab kuch ready hai!';
+    else msg += '❌ Errors:\n' + data.errors.join('\n');
+    alert(msg);
+}
+</script>
+</body></html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html><html><head><title>Premium Manager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<div class="navbar">
+    <h2>👑 Premium Manager</h2>
+    <a href="/Alexadmin/dashboard" class="logout-btn" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">Back</a>
+</div>
+<div class="container">
+    {% if success %}<div class="success" style="margin-bottom:20px;">{{ success }}</div>{% endif %}
+    {% if error %}<div class="error" style="margin-bottom:20px;">{{ error }}</div>{% endif %}
+    <a href="/Alexadmin/premium-list" class="btn-manager" style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); margin-bottom: 20px;">📋 View Premium List</a>
+    <div class="admin-grid">
+        <div class="admin-card" style="border-top: 4px solid #10b981;">
+            <h3>➕ Add Premium</h3>
+            <form action="/Alexadmin/add-premium" method="POST">
+                <div class="form-group"><label>User Phone Number</label><input type="number" name="phone" required placeholder="e.g. 9876543210"></div>
+                <div class="form-group"><label>Plan Type</label>
+                    <select name="plan_type" required>
+                        <option value="gold">🥇 Gold (Test Only)</option>
+                        <option value="diamond">💎 Diamond (Test + PDF)</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Number of Days</label><input type="number" name="days" required placeholder="e.g. 30, 90, 365"></div>
+                <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 10px 30px rgba(16, 185, 129, 0.35);">Grant Premium</button>
+            </form>
+        </div>
+        <div class="admin-card" style="border-top: 4px solid #ef4444;">
+            <h3>➖ Remove Premium</h3>
+            <form action="/Alexadmin/remove-premium" method="POST">
+                <div class="form-group"><label>User Phone Number</label><input type="number" name="phone" required placeholder="e.g. 9876543210"></div>
+                <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); box-shadow: 0 10px 30px rgba(239, 68, 68, 0.35);">Revoke Premium</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body></html>

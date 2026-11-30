@@ -1,0 +1,52 @@
+<!DOCTYPE html><html><head><title>Update Plans</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<div class="navbar">
+    <h2>⚙️ Update Plans</h2>
+    <a href="/Alexadmin/dashboard" class="logout-btn" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">Back</a>
+</div>
+<div class="container">
+    {% if success %}<div class="success" style="margin-bottom:20px;">{{ success }}</div>{% endif %}
+    <div class="admin-grid">
+        <div class="admin-card" style="border-top: 4px solid #f59e0b;">
+            <h3>🥇 Gold Plan</h3>
+            <form action="/Alexadmin/update-plans" method="POST">
+                <input type="hidden" name="plan_type" value="gold">
+                <div class="form-group"><label>Price (₹)</label><input type="number" name="price" value="{{ plans.gold.price }}" required></div>
+                <div class="form-group"><label>Days</label><input type="number" name="days" value="{{ plans.gold.days }}" required></div>
+                <div class="form-group"><label>Description</label><input type="text" name="desc" value="{{ plans.gold.desc }}" required></div>
+                <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 10px 30px rgba(245, 158, 11, 0.35);">Update Gold Plan</button>
+            </form>
+            <form action="/Alexadmin/toggle-plan-free/gold" method="POST" style="margin-top:12px;">
+                {% if plans.gold.is_free %}<button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); box-shadow: 0 10px 30px rgba(100, 116, 139, 0.35);">🔒 Make Gold Paid</button>
+                {% else %}<button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 10px 30px rgba(16, 185, 129, 0.35);">🎁 Make Gold Free</button>{% endif %}
+            </form>
+        </div>
+        <div class="admin-card" style="border-top: 4px solid #8b5cf6;">
+            <h3>💎 Diamond Plan</h3>
+            <form action="/Alexadmin/update-plans" method="POST">
+                <input type="hidden" name="plan_type" value="diamond">
+                <div class="form-group"><label>Price (₹)</label><input type="number" name="price" value="{{ plans.diamond.price }}" required></div>
+                <div class="form-group"><label>Days</label><input type="number" name="days" value="{{ plans.diamond.days }}" required></div>
+                <div class="form-group"><label>Description</label><input type="text" name="desc" value="{{ plans.diamond.desc }}" required></div>
+                <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">Update Diamond Plan</button>
+            </form>
+            <form action="/Alexadmin/toggle-plan-free/diamond" method="POST" style="margin-top:12px;">
+                {% if plans.diamond.is_free %}<button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%);">🔒 Make Diamond Paid</button>
+                {% else %}<button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">🎁 Make Diamond Free</button>{% endif %}
+            </form>
+        </div>
+        <div class="admin-card" style="border-top: 4px solid #0ea5e9;">
+            <h3>🎁 Signup Free Trial</h3>
+            <p style="font-size:13px; color:var(--subtext-color); margin-bottom:12px;">Naye users ko signup par kitne din ka free Gold plan milega.</p>
+            <form action="/Alexadmin/update-signup-trial" method="POST">
+                <div class="form-group"><label>Trial Days</label><input type="number" name="trial_days" value="{{ plans.signup_trial_days }}" required></div>
+                <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); box-shadow: 0 10px 30px rgba(14, 165, 233, 0.35);">Update Signup Trial</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body></html>

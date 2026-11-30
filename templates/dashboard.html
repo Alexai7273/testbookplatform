@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TestbookPlatform · Dashboard</title>
+    
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        :root {
+            --bg-color: #060816;
+            --bg-gradient-start: #0a0e27;
+            --bg-gradient-end: #131735;
+            --text-color: #f8fafc;
+            --card-bg: rgba(22, 27, 51, 0.75);
+            --card-bg-solid: #161b33;
+            --border-color: rgba(148, 163, 184, 0.1);
+            --subtext-color: #94a3b8;
+            --item-bg: rgba(10, 14, 39, 0.6);
+            --nav-bg: rgba(10, 14, 39, 0.85);
+            --nav-text: #64748b;
+            --nav-active: #a78bfa;
+            --accent-purple: #8b5cf6;
+            --accent-gold: #f59e0b;
+            --accent-cyan: #06b6d4;
+        }
+        [data-theme="light"] {
+            --bg-color: #f4f6fb;
+            --bg-gradient-start: #eef2ff;
+            --bg-gradient-end: #f8fafc;
+            --text-color: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-bg-solid: #ffffff;
+            --border-color: rgba(148, 163, 184, 0.25);
+            --subtext-color: #64748b;
+            --item-bg: rgba(241, 245, 249, 0.9);
+            --nav-bg: rgba(255, 255, 255, 0.9);
+            --nav-text: #94a3b8;
+            --nav-active: #7c3aed;
+        }
+        body { 
+            background: 
+                radial-gradient(ellipse at top left, rgba(139, 92, 246, 0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at top right, rgba(245, 158, 11, 0.06) 0%, transparent 50%),
+                linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            background-attachment: fixed;
+            color: var(--text-color); 
+            min-height: 100dvh; padding-bottom: 90px; 
+            transition: background 0.3s, color 0.3s;
+        }
+        .app-header { 
+            padding: 22px 20px; 
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex; justify-content: space-between; align-items: center; 
+            border-bottom: 1px solid var(--border-color); 
+            position: sticky; top: 0; z-index: 50;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+        }
+        .app-header h1 { 
+            font-size: 24px; font-weight: 800; 
+            background: linear-gradient(135deg, #ffffff 0%, #a78bfa 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; letter-spacing: -0.02em;
+        }
+        [data-theme="light"] .app-header h1 { background: linear-gradient(135deg, #0f172a 0%, #7c3aed 100%); -webkit-background-clip: text; background-clip: text; }
+        .app-header p { font-size: 13px; color: var(--subtext-color); margin-top: 2px; }
+        .header-btn { 
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white; padding: 9px 14px; border-radius: 10px; 
+            font-size: 13px; font-weight: 700; text-decoration: none; 
+            display: flex; align-items: center; gap: 5px;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+            transition: transform 0.2s;
+        }
+        .header-btn:hover { transform: translateY(-1px); }
+        
+        .tab-content { display: none; padding: 20px 16px; max-width: 640px; margin: 0 auto; }
+        .tab-content.active { display: block; }
+        
+        /* Responsive Grid for Desktop */
+        @media (min-width: 768px) {
+            .tab-content { max-width: 900px; }
+            #home-folder-list, #my-exams-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+            .folder-card { margin-bottom: 0; height: 100%; }
+        }
+        @media (min-width: 1024px) {
+            .tab-content { max-width: 1100px; }
+            #home-folder-list, #my-exams-list { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        /* Premium Folder Card */
+        .folder-card { 
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 18px; border-radius: 18px; 
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2); 
+            margin-bottom: 14px; 
+            border: 1px solid var(--border-color);
+            transition: all 0.25s;
+        }
+        .folder-card:hover { border-color: rgba(139, 92, 246, 0.35); box-shadow: 0 12px 40px rgba(139, 92, 246, 0.15); }
+        .folder-title { font-size: 18px; font-weight: 700; color: var(--text-color); display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .btn-add-exam { 
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white; border: none; padding: 9px 16px; 
+            border-radius: 10px; font-size: 13px; font-weight: 700; 
+            cursor: pointer; transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.35);
+        }
+        .btn-add-exam:active { transform: scale(0.97); }
+        .btn-add-exam:hover { box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5); }
+        
+        .file-card { 
+            background: var(--item-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 18px; border-radius: 14px; 
+            display: flex; align-items: center; justify-content: space-between; 
+            border: 1px solid var(--border-color); 
+            margin-bottom: 12px; cursor: pointer; transition: all 0.2s;
+        }
+        .file-card:hover { transform: translateY(-1px); border-color: rgba(139, 92, 246, 0.3); }
+        .file-card:active { transform: scale(0.99); }
+        .file-card h3 { font-size: 17px; font-weight: 700; color: var(--text-color); }
+        .file-card p { font-size: 13px; color: var(--subtext-color); margin-top: 4px; }
+        
+        .test-card-large { 
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color); 
+            border-radius: 18px; padding: 22px; 
+            margin-bottom: 16px; 
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s;
+        }
+        .test-card-large:hover { border-color: rgba(139, 92, 246, 0.3); }
+        .test-card-large h3 { font-size: 20px; font-weight: 800; color: var(--text-color); margin-bottom: 18px; letter-spacing: -0.01em; }
+        
+        .btn-start-test { 
+            display: block; width: 100%; text-align: center; 
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white; text-decoration: none; padding: 14px; 
+            border-radius: 12px; font-size: 15px; font-weight: 700; 
+            transition: all 0.25s; border: none; cursor: pointer;
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.35), 0 1px 0 rgba(255, 255, 255, 0.15) inset;
+        }
+        .btn-start-test:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(139, 92, 246, 0.5); }
+        .btn-start-test:active { transform: translateY(0); }
+        .btn-start-test.locked { background: rgba(148, 163, 184, 0.15); color: var(--subtext-color); cursor: not-allowed; box-shadow: none; }
+        .btn-download-pdf { background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35); }
+        .btn-download-pdf:hover { box-shadow: 0 12px 35px rgba(16, 185, 129, 0.5); }
+        .btn-download-pdf.locked { background: rgba(100, 116, 139, 0.3); box-shadow: none; }
+        
+        .profile-card { 
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 24px; border-radius: 22px; 
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25); 
+            display: flex; align-items: center; gap: 18px; 
+            margin-bottom: 20px; 
+            border: 1px solid var(--border-color);
+            position: relative; overflow: hidden;
+        }
+        .profile-card::before {
+            content: ''; position: absolute; top: -50%; right: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .avatar { 
+            width: 74px; height: 74px; 
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            color: white; font-size: 32px; flex-shrink: 0;
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4), 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+        }
+        .profile-info h2 { font-size: 19px; color: var(--text-color); display: flex; align-items: center; gap: 8px; font-weight: 700; }
+        .badge { 
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #451a03; font-size: 10px; padding: 3px 10px; 
+            border-radius: 12px; font-weight: 800; letter-spacing: 0.03em;
+            box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+        }
+        .profile-info p { color: var(--subtext-color); font-size: 14px; margin-top: 4px; }
+        .premium-tag { color: #fbbf24; font-size: 13px; font-weight: 600; margin-top: 5px; }
+        
+        .pass-gradient-card { 
+            background: linear-gradient(135deg, #78350f 0%, #a1441c 50%, #d97706 100%);
+            padding: 22px; border-radius: 20px; color: white; 
+            display: flex; align-items: center; gap: 16px; 
+            margin-bottom: 20px; cursor: pointer;
+            box-shadow: 0 15px 40px rgba(245, 158, 11, 0.35), 0 1px 0 rgba(255, 255, 255, 0.15) inset;
+            transition: transform 0.2s;
+            position: relative; overflow: hidden;
+        }
+        .pass-gradient-card:hover { transform: translateY(-2px); }
+        .pass-gradient-card::before {
+            content: ''; position: absolute; top: -50%; right: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .pass-icon { 
+            width: 54px; height: 54px; 
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            font-size: 26px; flex-shrink: 0;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        .pass-details h3 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; color: white; }
+        .active-badge { 
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #451a03; padding: 3px 10px; border-radius: 12px; 
+            font-size: 10px; font-weight: 800; letter-spacing: 0.03em;
+        }
+        .pass-details p { font-size: 12px; color: #fcd34d; margin-top: 5px; }
+        
+        .setting-item { 
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 16px; border-radius: 16px; 
+            display: flex; align-items: center; gap: 15px; 
+            margin-bottom: 14px; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); 
+            border: 1px solid var(--border-color);
+            transition: all 0.2s;
+        }
+        .setting-item:hover { border-color: rgba(139, 92, 246, 0.3); }
+        .setting-icon { 
+            width: 42px; height: 42px; 
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(139, 92, 246, 0.05) 100%);
+            color: #a78bfa; border-radius: 12px; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 20px; flex-shrink: 0;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        
+        .plans-scroll { display: flex; gap: 15px; overflow-x: auto; padding: 18px 5px; scroll-snap-type: x mandatory; }
+        .plan-card { 
+            min-width: 150px; 
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid var(--border-color); 
+            padding: 22px 16px; border-radius: 18px; text-align: center; 
+            position: relative; scroll-snap-align: start; cursor: pointer; 
+            transition: all 0.25s; margin-top: 12px;
+        }
+        .plan-card:hover { border-color: rgba(139, 92, 246, 0.4); transform: translateY(-2px); }
+        .plan-card.selected { 
+            border-color: var(--accent-gold); 
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0.02) 100%);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15), 0 10px 30px rgba(245, 158, 11, 0.15);
+        }
+        .discount-badge { 
+            position: absolute; top: -12px; left: 50%; transform: translateX(-50%); 
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white; font-size: 10px; font-weight: 800; 
+            padding: 5px 14px; border-radius: 20px; white-space: nowrap; z-index: 10; 
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+            letter-spacing: 0.05em;
+        }
+        .plan-days { color: var(--subtext-color); font-size: 13px; margin-bottom: 10px; margin-top: 5px; font-weight: 500; }
+        .plan-price { font-size: 28px; font-weight: 800; color: var(--text-color); letter-spacing: -0.02em; }
+        
+        .checkout-bar { 
+            position: fixed; bottom: 78px; left: 0; width: 100%; 
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-top: 1px solid var(--border-color); 
+            padding: 16px 20px; 
+            display: flex; justify-content: space-between; align-items: center; 
+            z-index: 90; 
+            box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+        }
+        .checkout-btn { 
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white; padding: 13px 22px; border-radius: 12px; 
+            font-weight: 800; border: none; cursor: pointer; 
+            display: flex; align-items: center; gap: 10px; 
+            text-decoration: none; font-size: 14px;
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4), 0 1px 0 rgba(255, 255, 255, 0.15) inset;
+            transition: transform 0.2s;
+        }
+        .checkout-btn:hover { transform: translateY(-1px); }
+        
+        .bottom-nav { 
+            position: fixed; bottom: 0; left: 0; width: 100%; 
+            background: var(--nav-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            display: flex; justify-content: space-around; align-items: center; 
+            padding: 12px 0 14px 0; 
+            box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.3); 
+            z-index: 100; 
+            border-top: 1px solid var(--border-color); 
+        }
+        @media (min-width: 768px) {
+            .bottom-nav { max-width: 600px; left: 50%; transform: translateX(-50%); border-radius: 20px 20px 0 0; }
+            .checkout-bar { max-width: 600px; left: 50%; transform: translateX(-50%); border-radius: 20px 20px 0 0; }
+        }
+        .nav-item { 
+            display: flex; flex-direction: column; align-items: center; 
+            color: var(--nav-text); font-size: 11px; font-weight: 600; 
+            cursor: pointer; width: 60px; padding: 5px 0;
+            transition: color 0.2s; letter-spacing: 0.02em;
+        }
+        .nav-item.active { color: var(--nav-active); font-weight: 800; }
+        .nav-icon { font-size: 22px; margin-bottom: 4px; }
+        .nav-pass { 
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white; width: 68px; height: 68px; border-radius: 50%; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            margin-top: -38px; 
+            border: 4px solid var(--bg-color); 
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.5), 0 1px 0 rgba(255, 255, 255, 0.3) inset; 
+            font-size: 11px; font-weight: 800; cursor: pointer;
+            letter-spacing: 0.03em;
+        }
+        .nav-pass span { font-size: 20px; }
+        .free-badge { 
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white; padding: 3px 10px; border-radius: 10px; 
+            font-size: 10px; font-weight: 800; margin-left: 8px; 
+            letter-spacing: 0.03em;
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-header" id="header">
+        <div>
+            <h1 id="header-title">TestbookPlatform 📚</h1>
+            <p id="header-subtitle">Browse all folders</p>
+        </div>
+        <a href="/logout" class="header-btn">Logout</a>
+    </div>
+
+    <div id="view-home" class="tab-content active">
+        <div id="home-folder-list">
+            <h2 style="font-size: 20px; margin-bottom: 16px; color: var(--text-color); font-weight: 800; letter-spacing: -0.01em;">All Folders</h2>
+            {% for folder in folders %}
+            <div class="folder-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div class="folder-title" onclick="openHomeFolder('{{ folder.id }}')" style="flex:1;">
+                        ⭐ {{ folder.name }} <span style="font-size:14px; color:var(--subtext-color);">›</span>
+                    </div>
+                    <button class="btn-add-exam" onclick="addFolderToMyExams('{{ folder.id }}', '{{ folder.name }}')">+ Add</button>
+                </div>
+            </div>
+            {% else %}
+            <div style="text-align:center; padding:30px; color:var(--subtext-color);">No folders found.</div>
+            {% endfor %}
+        </div>
+
+        {% for folder in folders %}
+        <div id="home-folder-details-{{ folder.id }}" class="home-folder-details" style="display:none;">
+            <button class="back-btn" onclick="goBackToHomeFolders()">← Back to Folders</button>
+            <h2 style="font-size: 20px; color: var(--text-color); margin-bottom: 16px; font-weight: 800;">⭐ {{ folder.name }}</h2>
+            {% if folder.files %}
+                {% for file in folder.files %}
+                <div class="file-card" onclick="openHomeFile('{{ file.id }}', '{{ folder.id }}')">
+                    <div>
+                        <h3>📄 {{ file.name }}</h3>
+                        <p>{{ file.tests|length }} Tests Available</p>
+                    </div>
+                    <span style="color:var(--subtext-color); font-size:18px;">›</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align:center; padding: 20px; color:var(--subtext-color); font-style:italic;">No files available in this folder yet.</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        {% for folder in folders %}
+            {% for file in folder.files %}
+            <div id="home-file-details-{{ file.id }}" class="home-file-details" style="display:none;">
+                <button class="back-btn" onclick="goBackToHomeFiles('{{ folder.id }}')">← Back to Files</button>
+                <h2 style="font-size: 20px; color: var(--text-color); margin-bottom: 16px; font-weight: 800;">📄 {{ file.name }}</h2>
+                {% if file.tests %}
+                    {% for test in file.tests %}
+                    <div class="test-card-large">
+                        <h3>{{ test.test_name }}{% if test.is_free %}<span class="free-badge">FREE</span>{% endif %}</h3>
+                        <div style="display: flex; gap: 10px; margin-top: 16px;">
+                            {% if is_premium or test.is_free or gold_is_free or diamond_is_free %}
+                                <a href="/test/{{ test.id }}" class="btn-start-test" style="flex: 2;" target="_blank">Start Test</a>
+                            {% else %}
+                                <div class="btn-start-test locked" style="flex: 2;">🔒 Premium Required</div>
+                            {% endif %}
+                            {% if test.pdf_url %}
+                                {% if is_diamond or test.is_free or diamond_is_free %}
+                                    <a href="{{ test.pdf_url }}" class="btn-start-test btn-download-pdf" style="flex: 1;" target="_blank">📄 PDF</a>
+                                {% else %}
+                                    <div class="btn-start-test btn-download-pdf locked" style="flex: 1;" onclick="switchTab('pass')">🔒 PDF</div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="text-align:center; padding: 20px; color:var(--subtext-color); font-style:italic;">No tests available in this file yet.</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    <div id="view-myexams" class="tab-content">
+        <div id="myexams-folder-list">
+            <h2 style="font-size: 20px; margin-bottom: 16px; color: var(--text-color); font-weight: 800;">Saved Folders</h2>
+            <div id="my-exams-list"></div>
+        </div>
+        {% for folder in folders %}
+        <div id="myexams-folder-details-{{ folder.id }}" class="myexams-folder-details" style="display:none;">
+            <button class="back-btn" onclick="goBackToMyExams()">← Back to My Exams</button>
+            <h2 style="font-size: 20px; color: var(--text-color); margin-bottom: 16px; font-weight: 800;">⭐ {{ folder.name }}</h2>
+            {% if folder.files %}
+                {% for file in folder.files %}
+                <div class="file-card" onclick="openMyExamFile('{{ file.id }}', '{{ folder.id }}')">
+                    <div>
+                        <h3>📄 {{ file.name }}</h3>
+                        <p>{{ file.tests|length }} Tests Available</p>
+                    </div>
+                    <span style="color:var(--subtext-color); font-size:18px;">›</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align:center; padding: 20px; color:var(--subtext-color); font-style:italic;">No files available in this folder yet.</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% for folder in folders %}
+            {% for file in folder.files %}
+            <div id="myexams-file-details-{{ file.id }}" class="myexams-file-details" style="display:none;">
+                <button class="back-btn" onclick="goBackToMyExamFiles('{{ folder.id }}')">← Back to Files</button>
+                <h2 style="font-size: 20px; color: var(--text-color); margin-bottom: 16px; font-weight: 800;">📄 {{ file.name }}</h2>
+                {% if file.tests %}
+                    {% for test in file.tests %}
+                    <div class="test-card-large">
+                        <h3>{{ test.test_name }}{% if test.is_free %}<span class="free-badge">FREE</span>{% endif %}</h3>
+                        <div style="display: flex; gap: 10px; margin-top: 16px;">
+                            {% if is_premium or test.is_free or gold_is_free or diamond_is_free %}
+                                <a href="/test/{{ test.id }}" class="btn-start-test" style="flex: 2;" target="_blank">Start Test</a>
+                            {% else %}
+                                <div class="btn-start-test locked" style="flex: 2;">🔒 Premium Required</div>
+                            {% endif %}
+                            {% if test.pdf_url %}
+                                {% if is_diamond or test.is_free or diamond_is_free %}
+                                    <a href="{{ test.pdf_url }}" class="btn-start-test btn-download-pdf" style="flex: 1;" target="_blank">📄 PDF</a>
+                                {% else %}
+                                    <div class="btn-start-test btn-download-pdf locked" style="flex: 1;" onclick="switchTab('pass')">🔒 PDF</div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="text-align:center; padding: 20px; color:var(--subtext-color); font-style:italic;">No tests available in this file yet.</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    <div id="view-profile" class="tab-content">
+        <div class="profile-card">
+            <div class="avatar">👤</div>
+            <div class="profile-info">
+                <h2>{{ name }}
+                    {% if is_diamond %}<span class="badge" style="background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); color:#4338ca;">💎 DIAMOND</span>
+                    {% elif is_premium %}<span class="badge">🥇 GOLD</span>
+                    {% else %}<span class="badge" style="background: rgba(148,163,184,0.2); color: var(--subtext-color);">FREE</span>{% endif %}
+                </h2>
+                <p>{{ phone }}</p>
+                {% if is_premium %}<p class="premium-tag">{{ premium_days_left }} day(s) remaining</p>
+                {% else %}<p class="premium-tag" style="color:#ef4444;">No active plan</p>{% endif %}
+            </div>
+        </div>
+        {% if is_premium %}
+        <div class="pass-gradient-card" onclick="switchTab('pass')">
+            <div class="pass-icon">⭐</div>
+            <div class="pass-details">
+                <h3>{% if is_diamond %}Diamond Pass{% else %}Gold Pass{% endif %} <span class="active-badge">⚡ Active</span></h3>
+                <p>{{ premium_days_left }} day(s) remaining · Valid till {{ premium_date }}</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="pass-gradient-card" style="background: linear-gradient(135deg, #334155 0%, #475569 100%); cursor: pointer;" onclick="switchTab('pass')">
+            <div class="pass-icon">⭐</div>
+            <div class="pass-details"><h3>Upgrade Plan</h3><p style="color: #cbd5e1;">Buy now to unlock all tests</p></div>
+        </div>
+        {% endif %}
+
+        <div class="setting-item" style="cursor: pointer; background: rgba(6, 182, 212, 0.08); border-color: rgba(6, 182, 212, 0.2);" onclick="window.location.href='/help'">
+            <div class="setting-icon" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); color: white; border-color: transparent;">🎧</div>
+            <div style="flex: 1;">
+                <h3 style="font-size: 14px; color: var(--text-color); font-weight: 700;">Help & Support</h3>
+                <p style="font-size: 12px; color: #0891b2;">Chat with Admin</p>
+            </div>
+            <span style="color: #0891b2; font-size: 20px;">›</span>
+        </div>
+
+        <div class="setting-item" style="flex-direction: column; align-items: flex-start;">
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                <div class="setting-icon">⚙️</div>
+                <div><h3 style="font-size: 14px; color: var(--text-color); font-weight: 700;">Appearance</h3><p style="font-size: 12px; color: var(--subtext-color);">Matches phone day / night</p></div>
+            </div>
+            <div style="display: flex; gap: 10px; width: 100%;">
+                <button id="btn-theme-system" class="theme-btn" onclick="setTheme('system')" style="flex:1; padding: 11px; border-radius: 20px; border:none; font-weight:700; background:var(--item-bg); color:var(--subtext-color); cursor:pointer; font-size:13px;">System</button>
+                <button id="btn-theme-light" class="theme-btn" onclick="setTheme('light')" style="flex:1; padding: 11px; border-radius: 20px; border:none; font-weight:700; background:var(--item-bg); color:var(--subtext-color); cursor:pointer; font-size:13px;">Day</button>
+                <button id="btn-theme-dark" class="theme-btn" onclick="setTheme('dark')" style="flex:1; padding: 11px; border-radius: 20px; border:none; font-weight:700; background:var(--item-bg); color:var(--subtext-color); cursor:pointer; font-size:13px;">Night</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-pass" class="tab-content">
+        <div class="pass-gradient-card" style="border-radius: 20px; flex-direction: column; align-items: flex-start; padding: 28px; cursor: default;">
+            <h2 style="font-size: 22px; margin-bottom: 6px; color: white; font-weight: 800;">{% if is_premium %}Active Pass{% else %}No Active Pass{% endif %}</h2>
+            {% if is_premium %}
+            <p style="color: #fef08a; font-size: 14px;">{% if is_diamond %}Diamond Pass{% else %}Gold Pass{% endif %} · {{ premium_days_left }} day(s) remaining</p>
+            <p style="font-size: 12px; margin-top: 15px; background: rgba(0,0,0,0.35); padding: 8px 14px; border-radius: 10px; color:white; font-weight: 600;">Valid till {{ premium_date }}</p>
+            {% else %}
+            <p style="color: #fef08a; font-size: 14px;">Unlock all tests by choosing a plan below.</p>
+            {% endif %}
+        </div>
+        <h2 style="font-size: 18px; margin-top: 22px; color: var(--text-color); font-weight: 800;">Choose your plan</h2>
+        <p style="font-size: 12px; color: var(--subtext-color); margin-bottom: 5px;">Scroll plans sideways — pick what fits your prep</p>
+        <div class="plans-scroll">
+            <div class="plan-card selected" onclick="selectPlan(this, 'gold', '{{ gold_js_price }}')">
+                <div class="discount-badge">🥇 GOLD</div>
+                <p class="plan-days">{{ plans.gold.days }} days</p>
+                <p class="plan-price">{{ gold_js_price }}</p>
+                <p style="font-size:11px; color:#f59e0b; margin-top:8px; font-weight:700;">{{ plans.gold.desc }}</p>
+            </div>
+            <div class="plan-card" onclick="selectPlan(this, 'diamond', '{{ diamond_js_price }}')">
+                <div class="discount-badge" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);">💎 DIAMOND</div>
+                <p class="plan-days">{{ plans.diamond.days }} days</p>
+                <p class="plan-price">{{ diamond_js_price }}</p>
+                <p style="font-size:11px; color:#a78bfa; margin-top:8px; font-weight:700;">{{ plans.diamond.desc }}</p>
+            </div>
+        </div>
+        <div class="checkout-bar">
+            <div>
+                <p style="font-size: 11px; color: var(--subtext-color); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">Selected Plan</p>
+                <h3 style="font-size: 20px; color: var(--text-color); font-weight: 800;" id="checkout-price">{{ gold_js_price }}</h3>
+            </div>
+            <a href="https://t.me/Alex_Aditya" target="_blank" class="checkout-btn">
+                Buy Now • <span id="checkout-btn-price">{{ gold_js_price }}</span> →
+            </a>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
+            <span class="nav-icon">⭐</span><span>Test</span>
+        </div>
+        <div class="nav-item" id="nav-myexams" onclick="switchTab('myexams')">
+            <span class="nav-icon">📑</span><span>My Exams</span>
+        </div>
+        <div class="nav-pass" onclick="switchTab('pass')"><span>⭐</span>Pass</div>
+        <div class="nav-item" id="nav-profile" onclick="switchTab('profile')">
+            <span class="nav-icon">👤</span><span>Profile</span>
+        </div>
+    </div>
+
+    <script>
+        setInterval(function() {
+            fetch('/api/ping', { method: 'POST', credentials: 'same-origin' }).catch(function(){});
+        }, 20000);
+        fetch('/api/ping', { method: 'POST', credentials: 'same-origin' }).catch(function(){});
+
+        window.addEventListener('popstate', function(event) {
+            const state = event.state;
+            if (!state) { switchTab('home', false); return; }
+            if (state.tab === 'home') {
+                switchTab('home', false);
+                if (state.view === 'folder') { showHomeFolderView(state.folderId); }
+                else if (state.view === 'file') { showHomeFileView(state.fileId, state.folderId); }
+                else { showHomeFoldersList(); }
+            } else if (state.tab === 'myexams') {
+                switchTab('myexams', false);
+                if (state.view === 'folder') { showMyExamFolderView(state.folderId); }
+                else if (state.view === 'file') { showMyExamFileView(state.fileId, state.folderId); }
+                else { showMyExamsList(); }
+            } else { switchTab(state.tab, false); }
+        });
+
+        function showHomeFoldersList() {
+            document.getElementById('home-folder-list').style.display = 'block';
+            document.querySelectorAll('.home-folder-details').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.home-file-details').forEach(el => el.style.display = 'none');
+            window.scrollTo(0, 0);
+        }
+        function showHomeFolderView(folderId) {
+            document.getElementById('home-folder-list').style.display = 'none';
+            document.querySelectorAll('.home-folder-details').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.home-file-details').forEach(el => el.style.display = 'none');
+            let details = document.getElementById('home-folder-details-' + folderId);
+            if(details) details.style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+        function showHomeFileView(fileId, folderId) {
+            document.getElementById('home-folder-list').style.display = 'none';
+            document.querySelectorAll('.home-folder-details').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.home-file-details').forEach(el => el.style.display = 'none');
+            let fileDetails = document.getElementById('home-file-details-' + fileId);
+            if(fileDetails) fileDetails.style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+        function showMyExamsList() {
+            document.getElementById('myexams-folder-list').style.display = 'block';
+            document.querySelectorAll('.myexams-folder-details').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.myexams-file-details').forEach(el => el.style.display = 'none');
+            window.scrollTo(0, 0);
+        }
+        function showMyExamFolderView(folderId) {
+            document.getElementById('myexams-folder-list').style.display = 'none';
+            document.querySelectorAll('.myexams-folder-details').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.myexams-file-details').forEach(el => el.style.display = 'none');
+            let details = document.getElementById('myexams-folder-details-' + folderId);
+            if(details) details.style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+        function showMyExamFileView(fileId, folderId) {
+            document.getElementById('myexams-folder-list').style.display = 'none';
+            document.querySelectorAll('.myexams-folder-details').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.myexams-file-details').forEach(el => el.style.display = 'none');
+            let fileDetails = document.getElementById('myexams-file-details-' + fileId);
+            if(fileDetails) fileDetails.style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+        function goBackToHomeFiles(folderId) {
+            if (window.history.length > 1) { history.back(); }
+            else { showHomeFolderView(folderId); history.replaceState({ tab: 'home', view: 'folder', folderId: folderId }, '', '#home/folder/' + folderId); }
+        }
+        function goBackToHomeFolders() {
+            if (window.history.length > 1) { history.back(); }
+            else { showHomeFoldersList(); history.replaceState({ tab: 'home', view: 'list' }, '', '#home'); }
+        }
+        function goBackToMyExamFiles(folderId) {
+            if (window.history.length > 1) { history.back(); }
+            else { showMyExamFolderView(folderId); history.replaceState({ tab: 'myexams', view: 'folder', folderId: folderId }, '', '#myexams/folder/' + folderId); }
+        }
+        function goBackToMyExams() {
+            if (window.history.length > 1) { history.back(); }
+            else { showMyExamsList(); history.replaceState({ tab: 'myexams', view: 'list' }, '', '#myexams'); }
+        }
+        function setTheme(theme) {
+            let actualTheme = theme;
+            if (theme === 'system') { actualTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+            document.documentElement.setAttribute('data-theme', actualTheme);
+            localStorage.setItem('theme', theme);
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.style.background = 'var(--item-bg)';
+                btn.style.color = 'var(--subtext-color)';
+            });
+            let activeBtn = document.getElementById('btn-theme-' + theme);
+            if (activeBtn) { activeBtn.style.background = 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)'; activeBtn.style.color = 'white'; }
+        }
+        function switchTab(tabId, push = true) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('view-' + tabId).classList.add('active');
+            if(tabId !== 'pass') { let navEl = document.getElementById('nav-' + tabId); if(navEl) navEl.classList.add('active'); }
+            const titles = { 'home': ['TestbookPlatform 📚', 'Browse all folders'], 'myexams': ['My Exams', 'Your saved folders'], 'profile': ['My Profile', 'Your account & progress'], 'pass': ['Test Pass', 'Unlock unlimited access'] };
+            document.getElementById('header-title').innerText = titles[tabId][0];
+            document.getElementById('header-subtitle').innerText = titles[tabId][1];
+            document.querySelector('.checkout-bar').style.display = (tabId === 'pass') ? 'flex' : 'none';
+            if(tabId === 'myexams') renderMyExams();
+            if(tabId === 'home' && push) showHomeFoldersList();
+            if (push) { history.pushState({ tab: tabId, view: 'list' }, '', '#' + tabId); }
+        }
+        function openHomeFolder(folderId) {
+            showHomeFolderView(folderId);
+            history.pushState({ tab: 'home', view: 'folder', folderId: folderId }, '', '#home/folder/' + folderId);
+        }
+        function openHomeFile(fileId, folderId) {
+            showHomeFileView(fileId, folderId);
+            history.pushState({ tab: 'home', view: 'file', folderId: folderId, fileId: fileId }, '', '#home/file/' + fileId);
+        }
+        function addFolderToMyExams(id, name) {
+            let saved = JSON.parse(localStorage.getItem('myExams') || '[]');
+            if(!saved.some(f => f.id === id)) {
+                saved.push({ id: id, name: name });
+                localStorage.setItem('myExams', JSON.stringify(saved));
+                alert('Folder added to "My Exams" tab!');
+                renderMyExams();
+            } else { alert('Folder already added!'); }
+        }
+        function removeFolderFromMyExams(id) {
+            let saved = JSON.parse(localStorage.getItem('myExams') || '[]');
+            saved = saved.filter(f => f.id !== id);
+            localStorage.setItem('myExams', JSON.stringify(saved));
+            renderMyExams();
+            if (window.location.hash.includes('#myexams/folder/' + id)) { goBackToMyExams(); }
+        }
+        function renderMyExams() {
+            document.getElementById('myexams-folder-list').style.display = 'block';
+            document.querySelectorAll('.myexams-folder-details').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.myexams-file-details').forEach(el => el.style.display = 'none');
+            const list = document.getElementById('my-exams-list');
+            let saved = JSON.parse(localStorage.getItem('myExams') || '[]');
+            if(saved.length === 0) {
+                list.innerHTML = '<div style="text-align:center; padding: 30px; color:var(--subtext-color); grid-column: 1/-1;">No folders added yet.<br>Go to Home and add folders.</div>';
+                return;
+            }
+            list.innerHTML = saved.map(folder => `
+                <div class="folder-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div class="folder-title" onclick="openMyExamFolder('${folder.id}')" style="flex:1;">
+                            ⭐ ${folder.name} <span style="font-size:14px; color:var(--subtext-color);">›</span>
+                        </div>
+                        <button onclick="removeFolderFromMyExams('${folder.id}')" style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.25); color:#fca5a5; cursor:pointer; font-size:15px; padding:8px 12px; border-radius:8px;">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function openMyExamFolder(folderId) {
+            showMyExamFolderView(folderId);
+            history.pushState({ tab: 'myexams', view: 'folder', folderId: folderId }, '', '#myexams/folder/' + folderId);
+        }
+        function openMyExamFile(fileId, folderId) {
+            showMyExamFileView(fileId, folderId);
+            history.pushState({ tab: 'myexams', view: 'file', folderId: folderId, fileId: fileId }, '', '#myexams/file/' + fileId);
+        }
+        function selectPlan(el, planType, price) {
+            document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('checkout-price').innerText = price;
+            document.getElementById('checkout-btn-price').innerText = price;
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            let savedTheme = localStorage.getItem('theme') || 'system';
+            setTheme(savedTheme);
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+                if (localStorage.getItem('theme') === 'system' || !localStorage.getItem('theme')) setTheme('system');
+            });
+            renderMyExams();
+            const hash = window.location.hash;
+            if (hash.startsWith('#home/folder/')) {
+                const folderId = hash.replace('#home/folder/', '');
+                switchTab('home', false); showHomeFolderView(folderId);
+                history.replaceState({ tab: 'home', view: 'folder', folderId: folderId }, '', hash);
+            } else if (hash.startsWith('#home/file/')) {
+                const fileId = hash.replace('#home/file/', '');
+                switchTab('home', false);
+                document.getElementById('home-folder-list').style.display = 'none';
+                document.querySelectorAll('.home-folder-details').forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.home-file-details').forEach(el => el.style.display = 'none');
+                document.getElementById('home-file-details-' + fileId).style.display = 'block';
+                history.replaceState({ tab: 'home', view: 'file', fileId: fileId }, '', hash);
+            } else if (hash.startsWith('#myexams/folder/')) {
+                const folderId = hash.replace('#myexams/folder/', '');
+                switchTab('myexams', false); showMyExamFolderView(folderId);
+                history.replaceState({ tab: 'myexams', view: 'folder', folderId: folderId }, '', hash);
+            } else if (hash.startsWith('#myexams/file/')) {
+                const fileId = hash.replace('#myexams/file/', '');
+                switchTab('myexams', false);
+                document.getElementById('myexams-folder-list').style.display = 'none';
+                document.querySelectorAll('.myexams-folder-details').forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.myexams-file-details').forEach(el => el.style.display = 'none');
+                document.getElementById('myexams-file-details-' + fileId).style.display = 'block';
+                history.replaceState({ tab: 'myexams', view: 'file', fileId: fileId }, '', hash);
+            } else {
+                switchTab('home', false);
+                history.replaceState({ tab: 'home', view: 'list' }, '', '#home');
+            }
+        });
+    </script>
+</body>
+</html>

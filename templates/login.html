@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login · TestbookPlatform</title>
+    
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { 
+            background: #f0f4f8;
+            background-image: radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
+                              radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.08) 0%, transparent 40%);
+            min-height: 100dvh; display: flex; flex-direction: column;
+            background-attachment: fixed;
+            color: #0f172a;
+        }
+        .login-wrapper { display: flex; flex-direction: column; flex: 1; width: 100%; max-width: 480px; margin: 0 auto; }
+        .top-section { padding: 55px 28px 30px 28px; color: #0f172a; position: relative; }
+        .logo-box { 
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            width: 60px; height: 60px; border-radius: 16px; 
+            display: flex; align-items: center; justify-content: center; margin-bottom: 22px;
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3), 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+        }
+        .logo-box svg { width: 34px; height: 34px; fill: white; }
+        .top-section h1 { 
+            font-size: 34px; font-weight: 800; margin-bottom: 8px; 
+            color: #0f172a; letter-spacing: -0.03em; line-height: 1.1;
+        }
+        .top-section h1 span {
+            background: linear-gradient(135deg, #8b5cf6 0%, #d97706 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .top-section p { font-size: 15px; color: #64748b; font-weight: 500; }
+        .white-card { 
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            flex: 1; border-radius: 32px 32px 0 0; padding: 38px 28px; 
+            display: flex; flex-direction: column; 
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.05);
+            border-top: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        .white-card h2 { font-size: 24px; color: #1e293b; margin-bottom: 6px; font-weight: 700; letter-spacing: -0.02em; }
+        .white-card .subtitle { font-size: 14px; color: #64748b; margin-bottom: 28px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #475569; font-weight: 600; font-size: 13px; letter-spacing: 0.02em; text-transform: uppercase; }
+        .input-wrapper { position: relative; }
+        .input-wrapper input { 
+            width: 100%; padding: 16px 16px 16px 50px; 
+            border: 1.5px solid #e2e8f0; 
+            border-radius: 14px; font-size: 16px; 
+            background: #f8fafc; color: #0f172a; 
+            transition: all 0.25s;
+        }
+        .input-wrapper input::placeholder { color: #94a3b8; }
+        .input-wrapper input:focus { 
+            border-color: #8b5cf6; 
+            background: #ffffff; 
+            outline: none; 
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+        }
+        .input-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; fill: #94a3b8; }
+        .eye-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); cursor: pointer; width: 22px; height: 22px; fill: #94a3b8; transition: fill 0.2s; }
+        .eye-icon:hover { fill: #475569; }
+        .forgot-pwd { display: block; text-align: right; color: #7c3aed; font-weight: 600; font-size: 14px; text-decoration: none; margin-top: -10px; margin-bottom: 25px; transition: color 0.2s; }
+        .forgot-pwd:hover { color: #8b5cf6; }
+        .btn-gradient { 
+            width: 100%; padding: 17px; 
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white; border: none; border-radius: 14px; 
+            font-size: 16px; font-weight: 700; cursor: pointer; 
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3);
+            transition: all 0.25s; text-align: center;
+            letter-spacing: 0.02em;
+        }
+        .btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(139, 92, 246, 0.4); }
+        .btn-create { 
+            background: #ffffff;
+            color: #0f172a;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-top: 10px;
+        }
+        .btn-create:hover { border-color: #cbd5e1; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08); }
+        .error { 
+            background: #fee2e2; color: #b91c1c; 
+            padding: 14px; border-radius: 12px; font-size: 13px; 
+            text-align: center; margin-bottom: 20px; font-weight: 500;
+            border: 1px solid #fecaca;
+        }
+        .info { 
+            background: #e0f2fe; color: #0369a1; 
+            padding: 14px; border-radius: 12px; font-size: 13px; 
+            text-align: center; margin-bottom: 20px; font-weight: 500;
+            border: 1px solid #bae6fd;
+        }
+        .divider { text-align: center; margin: 28px 0 18px 0; font-weight: 600; color: #94a3b8; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
+        
+        @media (min-width: 768px) {
+            body { justify-content: center; align-items: center; background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%); }
+            .login-wrapper { flex: none; width: 100%; max-width: 440px; background: white; border-radius: 32px; box-shadow: 0 20px 60px rgba(0,0,0,0.1); overflow: hidden; margin: 40px; }
+            .white-card { border-radius: 0; }
+            .top-section { background: #f8fafc; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="top-section">
+            <div class="logo-box">
+                <svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72l5 2.73 5-2.73v3.72z"/></svg>
+            </div>
+            <h1>Testbook<span>Platform</span></h1>
+            <p>Sign in to continue your premium prep.</p>
+        </div>
+        <div class="white-card">
+            <h2>Your credentials</h2>
+            <p class="subtitle">Phone and password for a secure sign-in</p>
+            {% if error %}<div class="error">{{ error }}</div>{% endif %}
+            {% if info %}<div class="info">{{ info }}</div>{% endif %}
+            <form method="POST">
+                <div class="form-group">
+                    <label>Phone number</label>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                        <input type="number" name="phone" required placeholder="10-digit mobile number">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                        <input type="password" id="login_pwd" name="password" required placeholder="Enter your password">
+                        <svg class="eye-icon" onclick="togglePwd('login_pwd', this)" viewBox="0 0 24 24"><path id="eye-path-login_pwd" d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                    </div>
+                </div>
+                <a href="/forgot" class="forgot-pwd">Forgot password?</a>
+                <button type="submit" class="btn-gradient">Sign in</button>
+            </form>
+            <div class="divider">New here?</div>
+            <button onclick="window.location.href='/signup'" class="btn-gradient btn-create">Create Account</button>
+        </div>
+    </div>
+<script>
+function togglePwd(inputId, iconElement) {
+    var input = document.getElementById(inputId);
+    var path = document.getElementById('eye-path-' + inputId);
+    if (input.type === "password") {
+        input.type = "text";
+        path.setAttribute('d', 'M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z');
+    } else {
+        input.type = "password";
+        path.setAttribute('d', 'M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z');
+    }
+}
+</script>
+</body>
+</html>

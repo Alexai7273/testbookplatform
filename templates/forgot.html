@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><title>Reset Password · TestbookPlatform</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<div class="card-wrap">
+    <div class="card">
+        <h2>Reset Password</h2>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+        {% if success %}<div class="success">{{ success }}</div>{% endif %}
+        <form method="POST">
+            <div class="form-group"><label>Recovery Email</label><input type="email" name="email" required placeholder="Enter your email"></div>
+            <div class="form-group"><label>Registered Phone Number</label><input type="number" name="phone" required placeholder="Enter phone number"></div>
+            <div class="form-group"><label>New Password</label><div class="pwd-wrapper"><input type="password" id="forgot_pwd" name="new_password" required placeholder="Enter new password"><span class="eye-icon" onclick="togglePwd('forgot_pwd', this)">👁️</span></div></div>
+            <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 10px 30px rgba(16, 185, 129, 0.35);">Update Password</button>
+        </form>
+        <div class="links"><a href="/login">← Back to Login</a></div>
+    </div>
+</div></body></html>

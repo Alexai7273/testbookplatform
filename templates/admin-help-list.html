@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><title>Help Chats</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<div class="navbar">
+    <h2>💬 Help Chats</h2>
+    <a href="/Alexadmin/dashboard" class="logout-btn" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">Back</a>
+</div>
+<div class="container">
+    <h2 class="section-title">Active Users</h2>
+    {% for u in users %}
+    <div class="list-card">
+        <div class="list-card-left" onclick="window.location.href='/Alexadmin/helpchat/{{ u.phone }}'">
+            <div class="list-icon" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.05) 100%); color:#6ee7b7; border-color: rgba(16, 185, 129, 0.25);">👤</div>
+            <div class="list-info">
+                <h3>{{ u.name or 'Unknown' }}</h3>
+                <p>📞 {{ u.phone }}</p>
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <form action="/Alexadmin/toggle-admin-online/{{ u.phone }}" method="POST" style="margin: 0;">
+                {% if u.show_admin_online %}<button type="submit" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color:white; border:none; padding:8px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);">🟢 Online</button>
+                {% else %}<button type="submit" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color:white; border:none; padding:8px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);">🔴 Offline</button>{% endif %}
+            </form>
+            <button onclick="window.location.href='/Alexadmin/helpchat/{{ u.phone }}'" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color:white; border:none; padding:8px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);">💬 Open</button>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="text-align:center; padding: 30px;"><p style="color:var(--subtext-color);">Koi chat active nahi hai.</p></div>
+    {% endfor %}
+</div>
+<script>
+    setInterval(function() {
+        fetch('/api/admin/ping', { method: 'POST', credentials: 'same-origin' }).catch(function(){});
+    }, 20000);
+    fetch('/api/admin/ping', { method: 'POST', credentials: 'same-origin' }).catch(function(){});
+</script>
+</body></html>

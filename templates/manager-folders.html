@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><title>Test Manager - Folders</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+    /* Fix text truncation */
+    .list-info h3 { white-space: normal !important; word-break: break-word; font-size: 15px !important; line-height: 1.3; margin-bottom: 2px; }
+    .list-card-left { flex: 1; min-width: 0; padding-right: 8px; }
+    /* Adjust buttons so they don't squeeze text */
+    .list-card > div:last-child { flex-shrink: 0; display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: 45%; }
+    .btn-up-down, .btn-edit, .btn-delete { padding: 6px 8px !important; font-size: 13px !important; margin: 0 !important; }
+</style>
+</head><body>
+<div class="navbar">
+    <h2>🗂️ Test Manager</h2>
+    <a href="/Alexadmin/dashboard" class="logout-btn" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">Back</a>
+</div>
+<div class="container">
+    <h2 class="section-title">All Folders <span style="font-size:12px; color:var(--text-muted); font-weight:400;">(Use ↑↓ to reorder)</span></h2>
+    {% for f in folders %}
+    <div class="list-card">
+        <div class="list-card-left" onclick="window.location.href='/Alexadmin/manager/folder/{{ f.id }}'">
+            <div class="list-icon">📁</div>
+            <div class="list-info"><h3>{{ f.name }}</h3><p>{{ f.files_count }} Files</p></div>
+        </div>
+        <div>
+            <form action="/Alexadmin/reorder-folder/{{ f.id }}/up" method="POST" style="margin:0;"><button type="submit" class="btn-up-down" title="Move Up">↑</button></form>
+            <form action="/Alexadmin/reorder-folder/{{ f.id }}/down" method="POST" style="margin:0;"><button type="submit" class="btn-up-down" title="Move Down">↓</button></form>
+            <a href="/Alexadmin/edit-folder/{{ f.id }}" class="btn-edit">✏️</a>
+            <form action="/Alexadmin/delete-folder/{{ f.id }}" method="POST" onsubmit="return confirm('Delete this folder and ALL its files/tests?');" style="margin:0;"><button type="submit" class="btn-delete">🗑️</button></form>
+        </div>
+    </div>
+    {% else %}<div class="card" style="text-align:center;"><p style="color:var(--text-secondary);">No folders found.</p></div>{% endfor %}
+</div></body></html>

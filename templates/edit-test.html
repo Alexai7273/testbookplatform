@@ -1,0 +1,108 @@
+<!DOCTYPE html><html><head><title>Edit Test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<div class="navbar">
+    <h2>✏️ Edit Test</h2>
+    <a href="/Alexadmin/manager/file/{{ file_id }}" class="logout-btn" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">Back</a>
+</div>
+<div class="container">
+    {% if error %}<div class="error" style="margin-bottom:20px;">{{ error }}</div>{% endif %}
+    <div class="admin-card">
+        <h3>Update Test Name</h3>
+        <form action="/Alexadmin/edit-test-name/{{ test_id }}/{{ file_id }}" method="POST">
+            <div class="form-group"><label>Test Name</label><input type="text" name="test_name" value="{{ test_name }}" required></div>
+            <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); box-shadow: 0 10px 30px rgba(59, 130, 246, 0.35);">Save Name</button>
+        </form>
+    </div>
+    <div class="admin-card" style="margin-top:20px; border-top: 4px solid #f59e0b;">
+        <h3>🔄 Replace HTML File</h3>
+        <p style="font-size:13px; color:var(--subtext-color); margin-bottom:12px;">Nayi HTML upload karo. Purani file Telegram se delete ho jayegi.</p>
+        <form id="replaceForm" enctype="multipart/form-data">
+            <div class="form-group"><label>Select New HTML (max 4 MB)</label><input type="file" name="file" id="replace_file" accept=".html" required></div>
+            <button type="submit" id="replaceBtn" class="btn-submit" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 10px 30px rgba(245, 158, 11, 0.35);">Upload & Replace</button>
+            <div class="progress-container" id="replaceProgressContainer"><div class="progress-bar" id="replaceProgressBar">0%</div></div>
+        </form>
+    </div>
+    <div class="admin-card" style="margin-top:20px; border-top: 4px solid #10b981;">
+        <h3>📄 Upload / Replace PDF</h3>
+        <p style="font-size:13px; color:var(--subtext-color); margin-bottom:12px;">PDF Telegram me store hoga, user ko sirf Diamond plan ke saath milega.</p>
+        {% if pdf_exists %}<p style="margin-bottom: 12px; font-size: 14px;"><strong>Current PDF:</strong> <a href="/pdf/{{ test_id }}" target="_blank" style="color: #a78bfa; text-decoration: underline;">View Current PDF</a></p>{% endif %}
+        <form id="pdfForm" enctype="multipart/form-data">
+            <div class="form-group"><label>Select PDF (max 4 MB)</label><input type="file" name="file" id="pdf_file" accept="application/pdf" required></div>
+            <button type="submit" id="pdfBtn" class="btn-submit" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 10px 30px rgba(16, 185, 129, 0.35);">Upload PDF</button>
+            <div class="progress-container" id="pdfProgressContainer"><div class="progress-bar" id="pdfProgressBar">0%</div></div>
+        </form>
+    </div>
+</div>
+<script>
+document.getElementById('replaceForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const xhr = new XMLHttpRequest();
+    const progressBar = document.getElementById('replaceProgressBar');
+    const progressContainer = document.getElementById('replaceProgressContainer');
+    const replaceBtn = document.getElementById('replaceBtn');
+    progressContainer.style.display = 'block';
+    replaceBtn.disabled = true;
+    replaceBtn.innerText = 'Uploading to Telegram...';
+    xhr.upload.addEventListener('progress', function(e) {
+        if (e.lengthComputable) {
+            const p = Math.round((e.loaded / e.total) * 100);
+            progressBar.style.width = p + '%';
+            progressBar.innerText = p + '%';
+        }
+    });
+    xhr.addEventListener('load', function() {
+        if (xhr.status === 200) {
+            progressBar.style.background = 'linear-gradient(90deg, #10b981 0%, #06b6d4 100%)';
+            progressBar.innerText = 'Done!';
+            setTimeout(() => window.location.href = '/Alexadmin/manager/file/{{ file_id }}', 600);
+        } else {
+            let msg = 'Upload failed';
+            try { msg = JSON.parse(xhr.responseText).error || msg; } catch(e) {}
+            alert(msg);
+            replaceBtn.disabled = false;
+            replaceBtn.innerText = 'Upload & Replace';
+        }
+    });
+    xhr.open('POST', '/Alexadmin/replace-test-html/{{ test_id }}/{{ file_id }}');
+    xhr.send(formData);
+});
+document.getElementById('pdfForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const xhr = new XMLHttpRequest();
+    const progressBar = document.getElementById('pdfProgressBar');
+    const progressContainer = document.getElementById('pdfProgressContainer');
+    const pdfBtn = document.getElementById('pdfBtn');
+    progressContainer.style.display = 'block';
+    pdfBtn.disabled = true;
+    pdfBtn.innerText = 'Uploading to Telegram...';
+    xhr.upload.addEventListener('progress', function(e) {
+        if (e.lengthComputable) {
+            const p = Math.round((e.loaded / e.total) * 100);
+            progressBar.style.width = p + '%';
+            progressBar.innerText = p + '%';
+        }
+    });
+    xhr.addEventListener('load', function() {
+        if (xhr.status === 200) {
+            progressBar.style.background = 'linear-gradient(90deg, #10b981 0%, #06b6d4 100%)';
+            progressBar.innerText = 'Done!';
+            setTimeout(() => window.location.reload(), 600);
+        } else {
+            let msg = 'Upload failed';
+            try { msg = JSON.parse(xhr.responseText).error || msg; } catch(e) {}
+            alert(msg);
+            pdfBtn.disabled = false;
+            pdfBtn.innerText = 'Upload PDF';
+        }
+    });
+    xhr.open('POST', '/Alexadmin/upload-test-pdf/{{ test_id }}/{{ file_id }}');
+    xhr.send(formData);
+});
+</script>
+</body></html>

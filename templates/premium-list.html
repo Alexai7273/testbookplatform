@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><title>Active Premium List</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<div class="navbar">
+    <h2>📋 Premium Users</h2>
+    <a href="/Alexadmin/premium" class="logout-btn" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">Back</a>
+</div>
+<div class="container">
+    <h2 class="section-title">Active Premium Users</h2>
+    {% for user in users %}
+    <div class="list-card">
+        <div class="list-card-left" style="align-items: flex-start;">
+            <div class="list-icon" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.05) 100%); color:#6ee7b7; border-color: rgba(16, 185, 129, 0.25);">👤</div>
+            <div class="list-info">
+                <h3 style="font-size: 17px; margin-bottom: 3px;">{{ user.name }}</h3>
+                <p style="font-size: 13px; font-weight: 600; color: var(--text-color);">📞 {{ user.phone }}</p>
+                <p style="font-size: 12px; margin-top: 6px; color: #6ee7b7; font-weight: 700;">Expires: {{ user.premium_until }}</p>
+                <p style="font-size: 12px; font-weight: 800; margin-top: 5px;">
+                    {% if user.premium_type == 'diamond' %}<span style="color:#a78bfa;">💎 DIAMOND PLAN</span>
+                    {% else %}<span style="color:#fbbf24;">🥇 GOLD PLAN</span>{% endif %}
+                </p>
+            </div>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+            <div style="background: rgba(239, 68, 68, 0.12); color: #fca5a5; padding: 5px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; text-align: center; border: 1px solid rgba(239, 68, 68, 0.25);">
+                {{ user.days_left }} Days Left
+            </div>
+            <form action="/Alexadmin/delete-user/{{ user.phone }}" method="POST" onsubmit="return confirm('Delete {{ user.name }} ({{ user.phone }})?');" style="margin: 0;">
+                <button type="submit" class="btn-delete">🗑️ Delete</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="text-align:center; padding: 30px;"><p style="color:var(--subtext-color);">Abhi kisi bhi user ka premium active nahi hai.</p></div>
+    {% endfor %}
+</div>
+</body></html>

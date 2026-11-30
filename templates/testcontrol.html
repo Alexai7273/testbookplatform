@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><title>Test Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<div class="card-wrap">
+    <div class="card">
+        <h2>🔐 Test Control</h2>
+        <p style="color:#94a3b8; text-align:center; margin-bottom:22px; font-size:13px;">Enter control password to access panel</p>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+        <form method="POST">
+            <div class="form-group">
+                <div class="pwd-wrapper">
+                    <input type="password" id="tc_pwd" name="password" required placeholder="Enter control password">
+                    <span class="eye-icon" onclick="togglePwd('tc_pwd', this)">👁️</span>
+                </div>
+            </div>
+            <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); box-shadow: 0 10px 30px rgba(236, 72, 153, 0.35);">🔓 Unlock Control Panel</button>
+        </form>
+        <div style="text-align:center; margin-top:22px; font-size:12px; color:#64748b;">Admin se password lein.</div>
+    </div>
+</div>
+
+<!-- Eye Icon (Password Dekhne) Ka Script -->
+<script>
+function togglePwd(inputId, icon) {
+    var input = document.getElementById(inputId);
+    if (input.type === "password") {
+        input.type = "text";
+        icon.innerHTML = "🙈";
+    } else {
+        input.type = "password";
+        icon.innerHTML = "👁️";
+    }
+}
+</script>
+</body></html>

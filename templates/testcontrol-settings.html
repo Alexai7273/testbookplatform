@@ -1,0 +1,57 @@
+<!DOCTYPE html><html><head><title>Test Control Settings</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<div class="navbar">
+    <h2>🔐 Test Control Settings</h2>
+    <a href="/Alexadmin/dashboard" class="logout-btn" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);">Back</a>
+</div>
+<div class="container">
+    {% if success %}<div class="success" style="margin-bottom:20px;">{{ success }}</div>{% endif %}
+    {% if error %}<div class="error" style="margin-bottom:20px;">{{ error }}</div>{% endif %}
+    <div class="admin-card">
+        <h3>🔗 Test Control URL</h3>
+        <p style="font-size:14px; color:var(--subtext-color); margin-bottom:12px;">Share this URL with anyone you want to give control access:</p>
+        <div style="background:rgba(10,14,39,0.6); padding:14px; border-radius:10px; font-family:monospace; font-size:14px; word-break:break-all; border:1px solid var(--border-soft); color: var(--accent-purple-light);">
+            <span id="url-text"></span>
+        </div>
+        <button onclick="copyUrl()" style="margin-top:12px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color:white; border:none; padding:10px 18px; border-radius:8px; cursor:pointer; font-weight:700; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);">📋 Copy URL</button>
+    </div>
+    <div class="admin-card" style="margin-top:20px; border-top: 4px solid #ec4899;">
+        <h3>🔑 Current Password</h3>
+        <p style="font-size:13px; color:var(--subtext-color); margin-bottom:12px;">Yeh password kisi ko de sakte ho. Woh /testcontrol se login karega.</p>
+        <div style="background: linear-gradient(135deg, rgba(236, 72, 153, 0.15) 0%, rgba(236, 72, 153, 0.05) 100%); padding:18px; border-radius:12px; text-align:center; font-family:monospace; font-size:22px; font-weight:800; color:#f9a8d4; border:1px solid rgba(236, 72, 153, 0.3);">
+            {{ password }}
+        </div>
+    </div>
+    <div class="admin-card" style="margin-top:20px; border-top: 4px solid #10b981;">
+        <h3>🔐 Change Password</h3>
+        <form action="/Alexadmin/testcontrol-settings" method="POST">
+            <div class="form-group">
+                <label>New Password (min 4 characters)</label>
+                <input type="text" name="new_password" required minlength="4" placeholder="Enter new password">
+            </div>
+            <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 10px 30px rgba(16, 185, 129, 0.35);">Update Password</button>
+        </form>
+    </div>
+    <div class="admin-card" style="margin-top:20px; border-top: 4px solid #f59e0b;">
+        <h3>ℹ️ How it works</h3>
+        <ul style="font-size:13px; color:var(--subtext-color); line-height: 1.9; padding-left: 20px;">
+            <li>Jis bhi bande ko control dena hai, usko <code style="background: rgba(139,92,246,0.15); padding: 2px 6px; border-radius: 4px; color: var(--accent-purple-light);">/testcontrol</code> URL aur password do.</li>
+            <li>Woh <code style="background: rgba(139,92,246,0.15); padding: 2px 6px; border-radius: 4px; color: var(--accent-purple-light);">/testcontrol</code> pe jaake password dalega.</li>
+            <li>Login karne ke baad usse control panel milega: <b>Test Manager, Create Folder, HTML Upload</b>.</li>
+            <li>Woh apne URLs <code style="background: rgba(139,92,246,0.15); padding: 2px 6px; border-radius: 4px; color: var(--accent-purple-light);">/control/*</code> par dekhega, aap <code style="background: rgba(139,92,246,0.15); padding: 2px 6px; border-radius: 4px; color: var(--accent-purple-light);">/Alexadmin/*</code> par.</li>
+            <li>Aap kabhi bhi password change kar sakte ho — naya password share karna hoga.</li>
+        </ul>
+    </div>
+</div>
+<script>
+function copyUrl() {
+    const url = window.location.origin + '/testcontrol';
+    navigator.clipboard.writeText(url).then(() => { alert('URL copied: ' + url); }).catch(() => { alert('Copy failed. Please copy manually: ' + url); });
+}
+document.getElementById('url-text').textContent = window.location.origin + '/testcontrol';
+</script>
+</body></html>
