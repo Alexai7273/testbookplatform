@@ -41,13 +41,13 @@ async def admin_get(request: Request):
     return render(ADMIN_LOGIN_HTML)
 
 @app.post("/Alexadmin")
-async def admin_post(request: Request, password: str = Form(...)):
+async def admin_post(request: Request, email: str = Form(...), password: str = Form(...)):
     try:
-        if password == ADMIN_PASSWORD:
+        if email == ADMIN_EMAIL and password == ADMIN_PASSWORD:
             resp = RedirectResponse(url="/Alexadmin/dashboard", status_code=303)
             resp.set_cookie(key="admin_token", value="verified", httponly=True, max_age=315360000)
             return resp
-        return render(ADMIN_LOGIN_HTML, error="Wrong Password!")
+        return render(ADMIN_LOGIN_HTML, error="❌ Invalid email or password!")
     except Exception as e:
         print(f"ADMIN LOGIN ERROR: {e}")
         return render(ADMIN_LOGIN_HTML, error=f"Server Error: {str(e)}")
